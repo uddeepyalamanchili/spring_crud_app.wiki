@@ -1,3 +1,57 @@
+# Springboot Guide: Development and Deployment of a Spring Boot Application
+
+### **Project Initialization and Configuration**
+
+1. **Spring Boot Starter Generation**:
+    - Utilize the Spring Initializer available at [https://start.spring.io/](https://start.spring.io/) to create the base structure of the Spring Boot application. This platform facilitates specifying project metadata and adding necessary dependencies, such as database drivers for connectivity.
+    - Ensure to include dependencies for the chosen database and JDBC to integrate database operations within the application.
+2. **Project Setup in Eclipse IDE**:
+    - Download and open the generated project file in Eclipse, treating it as a Maven project. This involves importing the project and resolving any dependencies identified by Maven.
+    - Explore Spring Boot basics and setup guides available at [https://spring.io/guides/gs/spring-boot](https://spring.io/guides/gs/spring-boot) and [https://spring.io/guides/gs/rest-service](https://spring.io/guides/gs/rest-service) for RESTful web service implementation.
+
+### **Development of RESTful Services and Data Access**
+
+1. **RESTful API Development**:
+    - Follow the guide at [https://spring.io/guides/gs/accessing-data-mysql](https://spring.io/guides/gs/accessing-data-mysql) to create data-accessible RESTful services.
+    - Reference the Jakarta Persistence API documentation at [https://jakarta.ee/specifications/persistence/2.2/apidocs/javax/persistence/package-summary](https://jakarta.ee/specifications/persistence/2.2/apidocs/javax/persistence/package-summary) to understand entity and persistence management.
+2. **Spring Boot Application Structure**:
+    
+- Develop the application across several layers, namely Model, Repository, Service, Controller, and Exception Handling:
+    - **Model**: Define entity models that reflect database structures.
+    - **Repository**: Use Spring Data JPA to abstract database interactions.
+    - **Service and Implementation**: Create services to handle business logic.
+    - **Controller**: Manage HTTP request mappings and responses.
+    - **Exception Handling**: Implement global exception handling for cleaner error management.
+- For an architectural overview, refer to internal documentation and guides that explain the layered structure, focusing on components like Hibernate ORM and controller roles.
+
+### **Building and Dockerizing the Application**
+
+1. **Project Compilation**:
+    - Use Maven to build the project. Execute **`./mvnw clean package`** on Windows or **`mvn clean package`** on Linux to compile the application and generate an executable JAR file.
+    - Execute the generated jar using java.
+    - `mvn spring-boot:run`  to the springboot application
+2. **Docker Integration**:
+    - Dockerize the Spring Boot application following instructions from [https://www.geeksforgeeks.org/dockerize-spring-boot-application-with-postgressql/](https://www.geeksforgeeks.org/dockerize-spring-boot-application-with-postgressql/).
+    - Build the Docker image using:
+        
+        ```bash
+        
+        docker build -t spring_crud_app:latest .
+        ```
+        
+    - Run the application within a Docker container to ensure isolation and ease of deployment:
+        
+        ```bash
+        docker run -d -p 8080:8080 --name my_spring_app spring_crud_app:latest
+        ```
+        
+    - Manage Docker images efficiently by tagging and pushing them to a registry for accessibility:
+        
+        ```bash
+        docker tag spring_crud_app:latest your_docker_hub_account/spring_crud_app:latest
+        docker push your_docker_hub_account/spring_crud_app:latest
+        ```
+
 # Jenkins
 
 ### Creating Jenkins pipeline:
@@ -118,59 +172,7 @@ rancher kubectl apply -f myingress.yaml
 
 • this script will connect to our cluster via rancher, remove the old deployment if exists and deploy with the updated yaml files
 
-# Springboot: Development and Deployment of a Spring Boot Application
 
-### **Project Initialization and Configuration**
-
-1. **Spring Boot Starter Generation**:
-    - Utilize the Spring Initializer available at [https://start.spring.io/](https://start.spring.io/) to create the base structure of the Spring Boot application. This platform facilitates specifying project metadata and adding necessary dependencies, such as database drivers for connectivity.
-    - Ensure to include dependencies for the chosen database and JDBC to integrate database operations within the application.
-2. **Project Setup in Eclipse IDE**:
-    - Download and open the generated project file in Eclipse, treating it as a Maven project. This involves importing the project and resolving any dependencies identified by Maven.
-    - Explore Spring Boot basics and setup guides available at [https://spring.io/guides/gs/spring-boot](https://spring.io/guides/gs/spring-boot) and [https://spring.io/guides/gs/rest-service](https://spring.io/guides/gs/rest-service) for RESTful web service implementation.
-
-### **Development of RESTful Services and Data Access**
-
-1. **RESTful API Development**:
-    - Follow the guide at [https://spring.io/guides/gs/accessing-data-mysql](https://spring.io/guides/gs/accessing-data-mysql) to create data-accessible RESTful services.
-    - Reference the Jakarta Persistence API documentation at [https://jakarta.ee/specifications/persistence/2.2/apidocs/javax/persistence/package-summary](https://jakarta.ee/specifications/persistence/2.2/apidocs/javax/persistence/package-summary) to understand entity and persistence management.
-2. **Spring Boot Application Structure**:
-    
-- Develop the application across several layers, namely Model, Repository, Service, Controller, and Exception Handling:
-    - **Model**: Define entity models that reflect database structures.
-    - **Repository**: Use Spring Data JPA to abstract database interactions.
-    - **Service and Implementation**: Create services to handle business logic.
-    - **Controller**: Manage HTTP request mappings and responses.
-    - **Exception Handling**: Implement global exception handling for cleaner error management.
-- For an architectural overview, refer to internal documentation and guides that explain the layered structure, focusing on components like Hibernate ORM and controller roles.
-
-### **Building and Dockerizing the Application**
-
-1. **Project Compilation**:
-    - Use Maven to build the project. Execute **`./mvnw clean package`** on Windows or **`mvn clean package`** on Linux to compile the application and generate an executable JAR file.
-    - Execute the generated jar using java.
-    - `mvn spring-boot:run`  to the springboot application
-2. **Docker Integration**:
-    - Dockerize the Spring Boot application following instructions from [https://www.geeksforgeeks.org/dockerize-spring-boot-application-with-postgressql/](https://www.geeksforgeeks.org/dockerize-spring-boot-application-with-postgressql/).
-    - Build the Docker image using:
-        
-        ```bash
-        
-        docker build -t spring_crud_app:latest .
-        ```
-        
-    - Run the application within a Docker container to ensure isolation and ease of deployment:
-        
-        ```bash
-        docker run -d -p 8080:8080 --name my_spring_app spring_crud_app:latest
-        ```
-        
-    - Manage Docker images efficiently by tagging and pushing them to a registry for accessibility:
-        
-        ```bash
-        docker tag spring_crud_app:latest your_docker_hub_account/spring_crud_app:latest
-        docker push your_docker_hub_account/spring_crud_app:latest
-        ```
 
 # Kubernetes
 
@@ -284,7 +286,7 @@ This details the process of setting up Rancher on a single node using Docker, de
             
             ```bash
              
-            curl --insecure -fL https://54.235.151.124/system-agent-install.sh | sudo sh -s - --server https://54.235.151.124 --token [token] --ca-checksum [checksum] --etcd --controlplane --worker
+            curl --insecure -fL <HOST_ADDRESS> | sudo sh -s - --server <HOST_ADDRESS> --token [token] --ca-checksum [checksum] --etcd --controlplane --worker
             
             ```
             
