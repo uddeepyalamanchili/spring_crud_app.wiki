@@ -1,4 +1,3 @@
-# Welcome to the spring_crud_app wiki!
 # Jenkins
 
 ### Creating Jenkins pipeline:
