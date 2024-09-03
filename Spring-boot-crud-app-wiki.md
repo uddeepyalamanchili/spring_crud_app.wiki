@@ -171,4 +171,192 @@ rancher kubectl apply -f myingress.yaml
         docker tag spring_crud_app:latest your_docker_hub_account/spring_crud_app:latest
         docker push your_docker_hub_account/spring_crud_app:latest
         ```
+
+# Kubernetes
+
+
+### **Overview**
+
+This details the process of setting up Rancher on a single node using Docker, deployed on an AWS EC2 instance. The instance chosen for this purpose is a t2.medium running Ubuntu. Rancher will serve as a management layer for Kubernetes clusters.
+
+### **Environment Setup**
+
+1. **Instance Configuration**:
+    - **Type**: t2.medium
+    - **Memory**: 26 GB
+    - **OS**: Ubuntu (AMI used in instance creation)
+2. **AWS EC2 Launch**:
+    - The EC2 instance is launched using the AWS Management Console.
+    - A medium instance type is selected according to the requirements.
+3. **Access Configuration**:
+    - Secure access is configured using SSH. The connection command, obtained from the AWS connect portal, is:
         
+        ```bash
+        
+        ssh -i "rancherKeypair.pem" <HOST>
+        
+        ```
+        
+
+### **Installation Process**
+
+1. **System Updates and Docker Installation**:
+    - Update system packages:
+        
+        ```bash
+        
+        sudo apt-get update
+        
+        ```
+        
+    - Install Docker:
+        
+        ```bash
+        
+        sudo apt install docker.io
+        ```
+        
+    - Verify Docker installation:
+        
+        ```bash
+        
+        docker -v
+        
+        ```
+        
+2. **Rancher Installation**:
+    - Run Rancher in a Docker container with necessary port mappings and privileges:
+        
+        ```bash
+        
+        sudo docker run --privileged=true -d --restart=unless-stopped -p 80:80 -p 443:443 rancher/rancher
+        
+        ```
+        
+
+### **Configuration and Access**
+
+1. **Initial Access and Setup**:
+    - The initial bootstrap password for Rancher is retrieved from the logs of the running container. This is done by first identifying the container ID and then extracting the password:
+        
+        ```bash
+        
+        docker ps
+        docker logs <container-id> 2>&1 | grep "Bootstrap Password:"
+        
+        ```
+        
+2. **Accessing Rancher Dashboard**:
+    
+    
+    - Rancher is accessible via the public IP address assigned to the EC2 instance.
+        
+    - Initial connection attempts might prompt a security warning due to SSL certificate verification issues. It's necessary to proceed despite these warnings to access the dashboard.
+
+### **Setup of EC2 Instance for Kubernetes**
+
+
+1. **EC2 Configuration for Kubernetes Nodes**:
+    - **Instance Type**: t2.medium
+    - **Storage**: 26GB EBS
+    - **Operating System**: Ubuntu
+2. **Software Installation and Configuration**:
+    - Update existing packages on the instance:
+        
+        ```bash
+        
+        sudo apt-get update -y
+        ```
+        
+    - Install Docker, which is required for container management:
+        
+        ```bash
+        
+        sudo apt-get install docker.io -y
+        
+        ```
+        
+3. **Integrating with Rancher**:
+    - Execute the Rancher agent installation script to connect the Kubernetes node to the Rancher-managed cluster
+    - Navigate to the Rancher dashboard and initiate the creation of a new Kubernetes cluster:
+        - Choose a custom cluster type.
+        - Follow the prompts and enter the registration command with the **`-insecure`** flag to avoid SSL validation, necessary for internal communications:
+            
+            ```bash
+             
+            curl --insecure -fL https://54.235.151.124/system-agent-install.sh | sudo sh -s - --server https://54.235.151.124 --token [token] --ca-checksum [checksum] --etcd --controlplane --worker
+            
+            ```
+            
+        - Execute the provided command on the EC2 instance designated for Kubernetes.
+4. **Cluster Activation and Deployment**:
+    - After executing the installation command, the cluster will register and become active within Rancher.
+    - Deploy Kubernetes applications by uploading YAML files via the Rancher dashboard.
+
+## Ingress
+
+1. We have used the rancher to install Kubernetes, which installs one `Ingress Controller` by default. 
+2. Then we have used `ec2 ipv4 DNS` as the hostname in the ingress without SSL.
+3. Ingress is connected to backend with a `clusterip` 
+    1. We have used following YAML definition to deploy the ClusterIP
+    
+    ```yaml
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: surveyformclusterip
+      namespace: default
+    spec:
+      selector:
+        app: surveyformapi
+      ports:
+      - name: http
+        port: 8080
+        targetPort: 8080
+      type: ClusterIP
+    ```
+    
+
+1. Then we have added all the paths to ingress to allow the user to connect to backend using the ClusterIP service.
+2. Following is our Ingress definition.
+    
+    ```yaml
+    apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: surveyformingress
+      namespace: default
+    spec:
+      rules:
+        - host: <HOST_NAME>
+          http:
+            paths:
+              - backend:
+                  service:
+                    name: surveyformclusterip
+                    port:
+                      number: 8080
+                path: /api/students
+                pathType: ImplementationSpecific
+    	        - backend:
+                  service:
+                    name: surveyformclusterip
+                    port:
+                      number: 8080
+                path: /api/students/.*
+                pathType: ImplementationSpecific        
+    ```
+    
+
+# RDS
+
+1. We have used `FREE Tier` RDS with MySQL instance as our database for the RESTful API.
+2. **Pre-requisite:** First make sure you have two subnets deployed on two different Availability Zones.
+3. Search and Go to `RDS` in the AWS Home page.
+4. Go to `CREATE DATABASE` and choose `Easy Create`.
+5. Choose `MYSQL` as the engine option.
+6. In the `Templates` section choose `Free Tier`.
+7. In the settings change `Database Identifier` to the name of your database.
+8. Choose `Self managed` in the `Credential Settings`.
+9. Give `Master Password` of your choice and retype the same in the below box.
+10. Leave the remaining to default and click on `Create`.        
